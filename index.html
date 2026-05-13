@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>联系我们</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Heiti SC", sans-serif;
+    background: #f4f3f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    padding: 2rem 2rem 2.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .header {
+    border-bottom: 1px solid #e8e6e0;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: .75rem;
+  }
+  .logo-sq {
+    width: 30px; height: 30px;
+    background: #1a1a1a;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px; font-weight: 600;
+  }
+  .co-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  h1 { font-size: 22px; font-weight: 700; color: #1a1a1a; margin-bottom: .3rem; }
+  .sub { font-size: 13px; color: #666; line-height: 1.6; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #999;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin: 1.5rem 0 .75rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid #f0ede8;
+  }
+
+  .field { margin-bottom: 1.1rem; }
+  label {
+    display: block;
+    font-size: 13px;
+    color: #444;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .req { color: #c0392b; font-size: 11px; margin-left: 4px; font-weight: 400; }
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 15px;
+    color: #1a1a1a;
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    background: #fff;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    cursor: pointer;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: #555;
+    box-shadow: 0 0 0 3px rgba(0,0,0,.07);
+  }
+  textarea { resize: vertical; min-height: 110px; line-height: 1.65; }
+  .err-msg {
+    font-size: 12px;
+    color: #c0392b;
+    margin-top: 5px;
+    display: none;
+  }
+  .field.invalid .err-msg { display: block; }
+  .field.invalid input,
+  .field.invalid textarea,
+  .field.invalid select { border-color: #c0392b; background: #fff8f8; }
+  .hint { font-size: 12px; color: #999; margin-top: 5px; }
+
+  .addr-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .actions { margin-top: 1.75rem; }
+  .btn-send {
+    width: 100%;
+    padding: 13px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    letter-spacing: .05em;
+    transition: opacity .15s;
+  }
+  .btn-send:hover { opacity: .82; }
+  .btn-send:active { transform: scale(.99); }
+  .note {
+    font-size: 12px;
+    color: #aaa;
+    text-align: center;
+    margin-top: .8rem;
+    line-height: 1.6;
+  }
+  .success {
+    display: none;
+    text-align: center;
+    padding: 1.5rem 0 .5rem;
+  }
+  .success .icon { font-size: 48px; display: block; margin-bottom: 1rem; }
+  .success h2 { font-size: 18px; color: #1a1a1a; margin-bottom: .5rem; }
+  .success p { font-size: 14px; color: #666; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo-sq" id="logoSq"></div>
+      <span class="co-name" id="coName"></span>
+    </div>
+    <h1>联系我们</h1>
+    <p class="sub">请填写以下所有必填项，然后点击发送按钮。</p>
+  </div>
+
+  <div id="theForm">
+
+    <!-- 基本信息 -->
+    <div class="section-label">基本信息</div>
+
+    <div class="field" id="f-company">
+      <label>公司名称<span class="req">※必填</span></label>
+      <input type="text" id="company" placeholder="例：××有限公司" autocomplete="organization" />
+      <div class="err-msg">请输入公司名称</div>
+    </div>
+
+    <div class="field" id="f-dept">
+      <label>部门<span class="req">※必填</span></label>
+      <input type="text" id="dept" placeholder="例：销售部" />
+      <div class="err-msg">请输入所属部门</div>
+    </div>
+
+    <div class="field" id="f-name">
+      <label>姓名<span class="req">※必填</span></label>
+      <input type="text" id="name" placeholder="例：张 伟" autocomplete="name" />
+      <div class="err-msg">请输入您的姓名</div>
+    </div>
+
+    <div class="field" id="f-email">
+      <label>电子邮件地址<span class="req">※必填</span></label>
+      <input type="email" id="email" placeholder="例：zhang@example.com" autocomplete="email" />
+      <div class="err-msg">请输入正确的电子邮件地址</div>
+      <div class="hint">请输入用于接收回复的电子邮件地址</div>
+    </div>
+
+    <!-- 地址 -->
+    <div class="section-label">地址</div>
+
+    <div class="field" id="f-province">
+      <label>省 / 直辖市 / 自治区<span class="req">※必填</span></label>
+      <select id="province" onchange="updateCities()">
+        <option value="">请选择</option>
+        <option>北京市</option><option>天津市</option><option>上海市</option><option>重庆市</option>
+        <option>河北省</option><option>山西省</option><option>辽宁省</option><option>吉林省</option>
+        <option>黑龙江省</option><option>江苏省</option><option>浙江省</option><option>安徽省</option>
+        <option>福建省</option><option>江西省</option><option>山东省</option><option>河南省</option>
+        <option>湖北省</option><option>湖南省</option><option>广东省</option><option>海南省</option>
+        <option>四川省</option><option>贵州省</option><option>云南省</option><option>陕西省</option>
+        <option>甘肃省</option><option>青海省</option><option>台湾省</option>
+        <option>内蒙古自治区</option><option>广西壮族自治区</option><option>西藏自治区</option>
+        <option>宁夏回族自治区</option><option>新疆维吾尔自治区</option>
+        <option>香港特别行政区</option><option>澳门特别行政区</option>
+        <option>其他</option>
+      </select>
+      <div class="err-msg">请选择省／直辖市</div>
+    </div>
+
+    <div class="addr-row">
+      <div class="field" id="f-city">
+        <label>市 / 区<span class="req">※必填</span></label>
+        <input type="text" id="city" placeholder="例：广州市" autocomplete="address-level2" />
+        <div class="err-msg">请输入市区</div>
+      </div>
+      <div class="field" id="f-district">
+        <label>区 / 县</label>
+        <input type="text" id="district" placeholder="例：天河区" autocomplete="address-level3" />
+      </div>
+    </div>
+
+    <div class="field" id="f-street">
+      <label>详细地址<span class="req">※必填</span></label>
+      <input type="text" id="street" placeholder="例：天河路385号 某大厦 12楼" autocomplete="street-address" />
+      <div class="err-msg">请输入详细地址</div>
+    </div>
+
+    <div class="field" id="f-postal">
+      <label>邮政编码</label>
+      <input type="text" id="postal" placeholder="例：510620" maxlength="6" autocomplete="postal-code" />
+    </div>
+
+    <!-- 咨询内容 -->
+    <div class="section-label">咨询内容</div>
+
+    <div class="field" id="f-msg">
+      <label>咨询内容<span class="req">※必填</span></label>
+      <textarea id="msg" placeholder="请在此填写您的问题或需求"></textarea>
+      <div class="err-msg">请输入咨询内容</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-send" onclick="doSend()">发送（将打开邮件客户端）</button>
+      <p class="note">
+        ※ 点击发送按钮后，您的邮件客户端将自动打开。<br>
+        请确认内容无误后再发送。
+      </p>
+    </div>
+  </div>
+
+  <div class="success" id="successMsg">
+    <span class="icon">✉️</span>
+    <h2>邮件客户端已启动</h2>
+    <p>
+      咨询内容已自动填写到邮件中。<br>
+      请确认内容后点击发送。<br><br>
+      <small style="color:#bbb">如果邮件客户端未自动打开，请检查浏览器设置。</small>
+    </p>
+  </div>
+</div>
+
+<script>
+  /* ===== 请修改以下设置 ===== */
+  const TO_EMAIL     = 'jj_ogawa@smtbearing.com';   // ← 请改为您的收件邮箱地址
+  const COMPANY_NAME = 'ＳＭＴ 株式会社南海精工所';        // ← 请改为您的公司名称
+  /* ========================== */
+
+  document.getElementById('coName').textContent = COMPANY_NAME;
+  document.getElementById('logoSq').textContent  = COMPANY_NAME.charAt(0);
+
+  function validate() {
+    let ok = true;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const fields = [
+      { wrap: 'f-company',  get: () => document.getElementById('company').value.trim() },
+      { wrap: 'f-dept',     get: () => document.getElementById('dept').value.trim() },
+      { wrap: 'f-name',     get: () => document.getElementById('name').value.trim() },
+      { wrap: 'f-email',    get: () => { const v = document.getElementById('email').value.trim(); return emailRegex.test(v) ? v : ''; } },
+      { wrap: 'f-province', get: () => document.getElementById('province').value },
+      { wrap: 'f-city',     get: () => document.getElementById('city').value.trim() },
+      { wrap: 'f-street',   get: () => document.getElementById('street').value.trim() },
+      { wrap: 'f-msg',      get: () => document.getElementById('msg').value.trim() },
+    ];
+    fields.forEach(f => {
+      const wrap = document.getElementById(f.wrap);
+      if (!f.get()) { wrap.classList.add('invalid'); ok = false; }
+      else wrap.classList.remove('invalid');
+    });
+    return ok;
+  }
+
+  function enc(s) { return encodeURIComponent(s || ''); }
+
+  function doSend() {
+    if (!validate()) {
+      const first = document.querySelector('.field.invalid');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const company  = document.getElementById('company').value.trim();
+    const dept     = document.getElementById('dept').value.trim();
+    const name     = document.getElementById('name').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const province = document.getElementById('province').value;
+    const city     = document.getElementById('city').value.trim();
+    const district = document.getElementById('district').value.trim();
+    const street   = document.getElementById('street').value.trim();
+    const postal   = document.getElementById('postal').value.trim();
+    const msg      = document.getElementById('msg').value.trim();
+
+    const fullAddr = [province, city, district, street, postal ? '（邮编：' + postal + '）' : ''].filter(Boolean).join(' ');
+
+    const subject = enc('【咨询】' + company + '　' + name + ' 先生/女士');
+    const body = enc(
+      '公司名称：'   + company  + '\r\n' +
+      '部门：'       + dept     + '\r\n' +
+      '姓名：'       + name     + '\r\n' +
+      '电子邮件：'   + email    + '\r\n' +
+      '地址：'       + fullAddr + '\r\n\r\n' +
+      '【咨询内容】\r\n' + msg + '\r\n\r\n' +
+      '---\r\n此邮件通过咨询表单发送。'
+    );
+
+    window.location.href = 'mailto:' + TO_EMAIL + '?subject=' + subject + '&body=' + body;
+
+    setTimeout(() => {
+      document.getElementById('theForm').style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+    }, 800);
+  }
+</script>
+</body>
+</html>
